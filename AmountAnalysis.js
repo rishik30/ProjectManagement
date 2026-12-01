@@ -375,16 +375,20 @@ function getSalesAmountDataset_(filters) {
 }
 
 function getProductPriceMap_() {
+	const sheet = getSheet(SHEETS.PRODUCT_PRICING);
+
+	if (!sheet || sheet.getLastRow() <= 1) {
+		return {};
+	}
+
+	const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
 	const map = {};
 
-	PRODUCT_PRICING_JSON.forEach((row) => {
-		const productId = row.productId ? String(row.productId).trim() : null;
+	values.forEach((row) => {
+		const productId = String(row[0] || '').trim();
 
 		if (productId) {
-			map[productId] =
-				row.ratePerPc !== undefined && row.ratePerPc !== null
-					? Number(row.ratePerPc)
-					: null;
+			map[productId] = row[1];
 		}
 	});
 
